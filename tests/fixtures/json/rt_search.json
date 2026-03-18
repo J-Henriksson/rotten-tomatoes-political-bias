@@ -1,0 +1,26 @@
+{
+  "movies": [
+    {
+      "name": "Milk",
+      "url": "/m/milk",
+      "releaseYear": "2008",
+      "type": "movie",
+      "synopsis": "Biopic about Harvey Milk.",
+      "genre": ["Biography", "Drama"]
+    },
+    {
+      "name": "Milked",
+      "url": "/m/milked",
+      "releaseYear": "2021",
+      "type": "movie"
+    }
+  ],
+  "tvSeries": [
+    {
+      "name": "Milk Street",
+      "url": "/tv/milk_street",
+      "releaseYear": "2019",
+      "type": "tvSeries"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+[run]
+max_candidates = 200
+
+[source.seed_csv]
+enabled = true
+input_csv = "data/seeds/political_movies.csv"
+
+[source.wikipedia]
+enabled = true
+api_base = "https://en.wikipedia.org/w/api.php"
+rest_summary_base = "https://en.wikipedia.org/api/rest_v1/page/summary"
+categories = [
+  "American political films",
+  "British political films",
+  "Canadian political films",
+  "French political films",
+  "German political films",
+  "Indian political films",
+  "Political thriller films",
+]
+
+[rt]
+search_url_template = "https://www.rottentomatoes.com/napi/search/all?searchQuery={query}"
+base_url = "https://www.rottentomatoes.com"
+timeout_seconds = 20
+user_agent = "rt-political-bias/0.4 (+https://example.invalid)"
+
+[classification]
+output_csv = "data/interim/classification_review.csv"
+allowed_labels = ["left", "right", "mixed", "unclear"]
+prefer_final_overrides = true
+
+[classification.rules.left]
+keywords = [
+  "civil rights",
+  "labor",
+  "union",
+  "progressive",
+  "activist",
+  "social justice",
+  "anti-war",
+  "feminist",
+  "environmental",
+  "gay rights",
+  "lgbt",
+  "democrat",
+  "left-wing",
+  "immigrant rights",
+  "abolition",
+  "voting rights",
+  "socialist",
+  "whistleblowing",
+  "press freedom",
+]
+
+[classification.rules.right]
+keywords = [
+  "conservative",
+  "republican",
+  "anti-communist",
+  "military",
+  "free market",
+  "religious right",
+  "patriot",
+  "pro-life",
+  "libertarian",
+  "tax revolt",
+  "right-wing",
+  "thatcher",
+  "nixon",
+  "bush",
+  "churchill",
+]
+
+[data]
+candidates_csv = "data/interim/political_movie_candidates.csv"
+rt_csv = "data/interim/rt_movie_details.csv"
+analysis_movies_csv = "data/final/analysis_movies.csv"
+leaning_summary_csv = "data/final/leaning_summary.csv"
+report_markdown = "data/reports/summary.md"
+plots_dir = "data/plots"

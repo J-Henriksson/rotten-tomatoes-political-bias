@@ -1,0 +1,152 @@
+Metadata-Version: 2.4
+Name: rt-political-bias
+Version: 0.1.0
+Summary: Collect and analyze Rotten Tomatoes score gaps for political movies.
+Requires-Python: >=3.12
+Description-Content-Type: text/markdown
+Requires-Dist: beautifulsoup4>=4.12
+Requires-Dist: matplotlib>=3.8
+Requires-Dist: requests>=2.32
+
+# Rotten Tomatoes Political Movie Gap Analyzer
+
+This program starts from a maintained political-movie seed list, looks up each movie on Rotten Tomatoes, scrapes the Rotten Tomatoes scores it can find, classifies each movie by inferred political leaning, and prints the average critic-vs-audience rating gap for left-leaning and right-leaning movies.
+
+The gap is reported in percentage points on Rotten Tomatoes' native 0-100 scale:
+
+```text
+critic_audience_gap_pp = critic_score - audience_score
+```
+
+If a movie has critic score `84` and audience score `71`, its gap is `+13` percentage points.
+
+## What happens when you run it
+
+The default run does this end to end:
+
+1. load a curated political-movie candidate universe from `data/seeds/political_movies.csv`,
+2. search Rotten Tomatoes for each title and resolve the best movie match by title and year,
+3. scrape each matched Rotten Tomatoes movie page for critic score, audience score, synopsis, genres, title, and year,
+4. classify each movie as `left`, `right`, `mixed`, or `unclear` using transparent keyword rules,
+5. apply manual overrides from the classification CSV if they exist,
+6. compute aggregate statistics, plots, CSV outputs, and a Markdown report,
+7. print the average percentage-point gap for left and right movies, using only rows with both scores.
+
+Rotten Tomatoes is the score source. The political movie universe is maintained separately on purpose so the program returns a useful dataset instead of relying on weak Rotten Tomatoes search discovery.
+
+## Install
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e .
+```
+
+If you pull new code later, run `pip install -e .` again so the `rt-political-bias` console script picks up the latest package version.
+
+## Run the main program
+
+After activation, run:
+
+```bash
+rt-political-bias
+```
+
+or:
+
+```bash
+python -m rt_political_bias
+```
+
+Both commands run the full pipeline. No subcommand is required.
+
+## What the program returns
+
+The terminal output is the main result. It prints:
+
+- how many political candidate movies were loaded
+- how many Rotten Tomatoes titles were matched
+- how many movies had both critic and audience scores
+- the average critic-audience gap for left-leaning movies
+- the average critic-audience gap for right-leaning movies
+- the delta between those two averages, when both exist
+- the output file paths
+
+Example shape:
+
+```text
+Political candidate movies loaded: 30
+Rotten Tomatoes titles matched: 24
+Movies with both critic and audience scores: 18
+Left-leaning movies: 8, average critic-audience gap: 6.12 percentage points
+Right-leaning movies: 7, average critic-audience gap: -1.44 percentage points
+Left minus right average gap delta: 7.56 percentage points
+Classification review CSV: /.../data/interim/classification_review.csv
+Per-movie analysis CSV: /.../data/final/analysis_movies.csv
+Report: /.../data/reports/summary.md
+```
+
+## Output files
+
+Each run writes:
+
+- `data/interim/political_movie_candidates.csv`
+- `data/interim/rt_movie_details.csv`
+- `data/interim/classification_review.csv`
+- `data/final/analysis_movies.csv`
+- `data/final/leaning_summary.csv`
+- `data/reports/summary.md`
+- `data/plots/*.png`
+
+`analysis_movies.csv` includes a `score_availability` column so you can see whether each title had `both`, `critic_only`, `audience_only`, or `none`.
+
+## Classification overrides
+
+The run is fully automatic, but it also writes `data/interim/classification_review.csv` for transparency.
+
+Important columns:
+
+- `suggested_political_leaning`
+- `suggested_confidence`
+- `suggested_rationale`
+- `final_political_leaning`
+- `final_confidence`
+- `final_rationale`
+
+If you populate the `final_*` columns, later runs prefer those values over the suggested classification.
+
+## Configuration
+
+The default settings are in `config/default.toml`.
+
+The most important inputs are:
+
+- `source.input_csv`
+- the keyword lists under `classification.rules`
+
+Expanding the seed CSV changes the political universe. Editing the classification keyword lists changes the automatic suggestions.
+
+## Lower-level commands
+
+For debugging, the package also supports:
+
+```bash
+rt-political-bias discover
+rt-political-bias fetch
+rt-political-bias classify
+rt-political-bias analyze
+```
+
+`discover` loads and normalizes the seed candidate list. It does not crawl Rotten Tomatoes for the universe.
+
+## Tests
+
+```bash
+PYTHONPATH=src python -m unittest discover -s tests
+```
+
+## Limitations
+
+- Rotten Tomatoes scraping is still brittle and may break if their search result or movie page structure changes.
+- Some Rotten Tomatoes pages expose critic scores more cleanly than audience scores; titles missing audience scores stay in the dataset but are excluded from the final gap averages.
+- The political leaning labels are inferred from editable heuristics and optional manual overrides.

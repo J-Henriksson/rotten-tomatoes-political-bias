@@ -1,0 +1,2 @@
+[console_scripts]
+rt-political-bias = rt_political_bias.cli:main
